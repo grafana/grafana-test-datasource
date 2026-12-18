@@ -1,21 +1,31 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
+  "extends": ["github>grafana/grafana-catalog-team//renovate/renovate"],
+  "ignorePresets": [
     "github>grafana/grafana-renovate-config//presets/base",
     "github>grafana/grafana-renovate-config//presets/automerge",
     "github>grafana/grafana-renovate-config//presets/labels",
-    "github>grafana/grafana-renovate-config//presets/docker",
-    "github>grafana/grafana-renovate-config//presets/github-actions",
-    "github>grafana/grafana-renovate-config//presets/helm",
-    "github>grafana/grafana-renovate-config//presets/shared-workflows",
-    "github>grafana/grafana-renovate-config//presets/rate-limits"
+    "github>grafana/grafana-renovate-config//presets/npm"
   ],
   "packageRules": [
     {
-      "description": "group all non-major dev dependency updates into a single PR to reduce noise",
-      "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "devDependencies (non-major)"
+      "description": "The team preset caps eslint below 10 because eslint-plugin-react peers on ^9.7. This repo overrides that peer (#129) and is already on eslint 10, so lift the cap here or eslint never gets updates",
+      "matchPackageNames": ["eslint"],
+      "allowedVersions": "<11"
+    },
+    {
+      "description": "Automerge: minor/major updates need an approval from the Claude gate workflow before GitHub auto-merge fires",
+      "matchUpdateTypes": ["minor", "major"],
+      "automerge": true,
+      "addLabels": ["claude-gate"]
+    },
+    {
+      "description": "Automerge: clear-cut updates get a direct bot approval, required CI checks still gate the merge",
+      "matchUpdateTypes": ["patch", "pin", "digest", "lockFileMaintenance"],
+      "automerge": true,
+      "addLabels": ["automerge-direct"]
     }
-  ]
+  ],
+  "commitMessagePrefix": "chore(deps): ",
+  "rangeStrategy": "pin"
 }
