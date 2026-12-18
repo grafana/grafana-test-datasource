@@ -9,7 +9,7 @@
   ],
   "packageRules": [
     {
-      "description": "The repo is already on eslint 10 (#129), so lift the team preset's <10 cap here or eslint never gets updates",
+      "description": "The team preset caps eslint below 10 because eslint-plugin-react peers on ^9.7. This repo overrides that peer (#129) and is already on eslint 10, so lift the cap here or eslint never gets updates",
       "matchPackageNames": ["eslint"],
       "allowedVersions": "<11"
     },
